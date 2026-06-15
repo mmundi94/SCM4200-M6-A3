@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Governance and Value Challenge — SCM4200</title>
+
+  <!--
+    Governance and Value Challenge — SCM4200 Section 4
+    Single HTML file. All CSS and JS inline.
+    No external libraries, fonts, images, or APIs.
+
+    Design: "Boardroom / Committee Review" aesthetic
+    - Deep navy (#1E3A5F) primary — authoritative, governance feel
+    - Warm amber (#C9820A) for active states — decision, value
+    - "Agenda item" styled section headers with ruled separators
+    - Distinctly more formal than all previous course activities
+    - No gradient headers, no large colored panels — deliberate restraint
+  -->
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --navy:     #1E3A5F;
+      --navy-2:   #162F4E;
+      --navy-lt:  #EEF3F9;
+      --navy-bd:  #B6C8DC;
+
+      --amber:    #C9820A;
+      --amber-lt: #FEF6E4;
+      --amber-bd: #EDBD7A;
+
+      --bg:       #F3F5F9;
+      --surface:  #FFFFFF;
+      --border:   #DCE0EA;
+      --border-2: #ECEEF4;
+
+      --text:     #182030;
+      --text-2:   #41546A;
+      --text-3:   #8494A6;
+
+      --ok:       #0C5230;
+      --ok-bg:    #ECFAF3;
+      --ok-bdr:   #7ED9A8;
+
+      --err:      #8A1A1A;
+      --err-bg:   #FFF0F0;
+      --err-bdr:  #F3A4A4;
+
+      --warn-bg:  #FFFAE8;
+      --warn-bdr: #F0CF70;
+
+      --r:    10px;
+      --r-sm: 6px;
+      --sh:   0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+      --sh-md:0 2px 8px rgba(0,0,0,.07), 0 8px 22px rgba(0,0,0,.05);
+    }
+
+    /* ---- RESET ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       TOP BAR — deep navy, formal
+    ============================================================ */
+    .top-bar {
+      background: var(--navy);
+      padding: 13px 22px;
+      border-bottom: 3px solid var(--amber);
+    }
+    .tb-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .tb-brand {}
+    .tb-uni    { font-size: 10px; color: rgba(255,255,255,.5); letter-spacing: .07em; text-transform: uppercase; }
+    .tb-course { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.88); }
+    .tb-pill   {
+      font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--navy); background: var(--amber); padding: 3px 11px; border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       PAGE SHELL
+    ============================================================ */
+    .page { max-width: 960px; margin: 0 auto; padding: 28px 18px 60px; }
+
+    /* ============================================================
+       ACTIVITY HEADER
+    ============================================================ */
+    .act-header { margin-bottom: 22px; }
+    .act-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--amber); margin-bottom: 5px; }
+    .act-title   { font-size: 26px; font-weight: 800; color: var(--text); margin-bottom: 6px; letter-spacing: -.01em; }
+    .act-lead    { font-size: 14px; color: var(--text-2); max-width: 680px; line-height: 1.65; }
+
+    /* ============================================================
+       SCENARIO BANNER — compact committee brief
+    ============================================================ */
+    .brief-card {
+      background: var(--navy-lt);
+      border: 1px solid var(--navy-bd);
+      border-left: 5px solid var(--navy);
+      border-radius: 0 var(--r) var(--r) 0;
+      padding: 16px 20px; margin-bottom: 26px;
+    }
+    .brief-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--navy); margin-bottom: 5px; }
+    .brief-text    { font-size: 13px; color: var(--text-2); line-height: 1.68; }
+
+    /* ============================================================
+       AGENDA ITEM SECTIONS
+       Distinct visual style: ruled separator header, cleaner than
+       previous card-based step sections across the course.
+    ============================================================ */
+    .agenda-item { margin-bottom: 28px; }
+    .ai-header {
+      display: flex; align-items: center; gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--navy);
+      margin-bottom: 18px;
+    }
+    .ai-num {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--navy); color: #FFF;
+      font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ai-meta {}
+    .ai-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); }
+    .ai-title { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 1px; }
+    .ai-hint  { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+    /* ============================================================
+       STEP 1 — GOVERNANCE ROLE MATCHING
+       Rows of role + responsibility dropdown pairs
+    ============================================================ */
+    .role-match-grid { display: flex; flex-direction: column; gap: 10px; }
+    .role-row {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px;
+      align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 14px 16px; box-shadow: var(--sh);
+    }
+    .role-card {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .role-icon  { font-size: 20px; flex-shrink: 0; }
+    .role-name  { font-size: 13px; font-weight: 700; color: var(--text); }
+    .role-desc  { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+    .role-arrow { font-size: 16px; color: var(--amber); font-weight: 700; flex-shrink: 0; }
+
+    /* ============================================================
+       STEP 2 — INITIATIVE VALUE LINKS
+       2-3 column grid of initiative cards with dropdowns
+    ============================================================ */
+    .initiative-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .init-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 4px solid var(--navy-bd);
+      border-radius: var(--r); padding: 16px 16px 14px;
+      box-shadow: var(--sh); display: flex; flex-direction: column; gap: 10px;
+    }
+    .init-icon  { font-size: 22px; margin-bottom: 2px; }
+    .init-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .init-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); margin-top: auto; }
+
+    /* ============================================================
+       SHARED FORM ELEMENTS — dropdowns
+    ============================================================ */
+    .sel {
+      width: 100%; padding: 9px 10px;
+      border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      font-size: 13px; color: var(--text); background: var(--bg);
+      font-family: inherit; outline: none; cursor: pointer;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%238494A6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+    .sel:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(201,130,10,.15); }
+    .sel.sel-answered { border-color: var(--amber-bd); background-color: var(--amber-lt); }
+
+    /* Full-width sel variant for role rows */
+    .sel-full { width: 100%; }
+
+    /* ============================================================
+       STEP 3 — STEERING COMMITTEE DECISIONS
+       Four scenario "decision brief" cards
+    ============================================================ */
+    .scenario-grid { display: flex; flex-direction: column; gap: 14px; }
+    .scenario-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .sc-header {
+      background: var(--navy); padding: 10px 18px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sc-badge {
+      font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--navy); background: var(--amber); padding: 2px 9px; border-radius: 20px;
+      flex-shrink: 0;
+    }
+    .sc-situation-label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.8); }
+    .sc-body     { padding: 14px 18px 12px; }
+    .sc-text     { font-size: 13px; color: var(--text-2); line-height: 1.65; margin-bottom: 12px; }
+    .sc-options  { display: flex; flex-direction: column; gap: 7px; }
+    .sc-opt {
+      padding: 10px 13px; border: 1.5px solid var(--border);
+      border-radius: var(--r-sm); background: var(--bg);
+      font-size: 13px; color: var(--text-2); cursor: pointer;
+      text-align: left; font-family: inherit;
+      display: flex; align-items: flex-start; gap: 9px;
+      transition: border-color .14s, background .14s, color .14s;
+    }
+    .sc-opt:hover { border-color: var(--amber-bd); background: var(--amber-lt); color: var(--text); }
+    .sc-opt.opt-selected {
+      border-color: var(--amber); background: var(--amber); color: #FFF; font-weight: 600;
+    }
+    .sc-opt-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid currentColor; flex-shrink: 0; margin-top: 2px;
+      display: flex; align-items: center; justify-content: center; font-size: 8px;
+    }
+    .sc-opt.opt-selected .sc-opt-dot::after { content: '●'; }
+
+    /* ============================================================
+       ACTION BUTTONS
+    ============================================================ */
+    .button-row { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; }
+    .btn-check {
+      background: var(--navy); color: #FFF;
+      border: none; border-radius: var(--r-sm);
+      padding: 13px 30px; font-size: 14px; font-weight: 700;
+      cursor: pointer; font-family: inherit; letter-spacing: .02em;
+      box-shadow: 0 2px 8px rgba(30,58,95,.35);
+      transition: background .18s, transform .12s;
+    }
+    .btn-check:hover  { background: var(--navy-2); transform: translateY(-1px); }
+    .btn-check:active { transform: translateY(0); }
+    .btn-reset {
+      background: var(--surface); color: var(--text-2);
+      border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      padding: 12px 24px; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: border-color .18s, color .18s;
+    }
+    .btn-reset:hover { border-color: var(--text-2); color: var(--text); }
+
+    /* ============================================================
+       FEEDBACK
+    ============================================================ */
+    .feedback-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh-md);
+    }
+    .fb-top {
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 24px; border-bottom: 1px solid var(--border);
+    }
+    .fb-score-block {
+      flex-shrink: 0; text-align: center; min-width: 72px;
+    }
+    .fb-score-num {
+      font-size: 36px; font-weight: 800; line-height: 1;
+    }
+    .fb-score-denom { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .fb-overall { font-size: 14px; color: var(--text-2); line-height: 1.65; font-weight: 500; flex: 1; }
+    .fb-score-ok   { color: var(--ok);  }
+    .fb-score-warn { color: var(--amber); }
+    .fb-score-err  { color: var(--err); }
+
+    .fb-items { padding: 14px 24px; display: flex; flex-direction: column; gap: 1px; }
+    .fb-item  {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 0; border-bottom: 1px solid var(--border-2);
+      font-size: 13px;
+    }
+    .fb-item:last-child { border-bottom: none; }
+    .fb-icon { font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+    .fb-text { color: var(--text-2); line-height: 1.55; }
+    .fb-text strong { color: var(--text); }
+
+    /* ============================================================
+       CLOSING NOTE
+    ============================================================ */
+    .closing { font-size: 12px; color: var(--text-3); font-style: italic; text-align: center; padding: 16px 0 4px; border-top: 1px solid var(--border-2); margin-top: 20px; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 700px) {
+      .initiative-grid { grid-template-columns: repeat(2, 1fr); }
+      .role-row { grid-template-columns: 1fr; gap: 8px; }
+      .role-arrow { display: none; }
+      .tb-pill { display: none; }
+    }
+    @media (max-width: 440px) {
+      .initiative-grid { grid-template-columns: 1fr; }
+      .act-title { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="tb-inner">
+      <div class="tb-brand">
+        <div class="tb-uni">Nexford University &nbsp;·&nbsp; SCM4200</div>
+        <div class="tb-course">Digital Supply Chain &amp; Automation Strategy — Module 6</div>
+      </div>
+      <span class="tb-pill">Section 4: Governance &amp; Value</span>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- ACTIVITY HEADER -->
+    <div class="act-header">
+      <div class="act-section">Steering Committee Simulation</div>
+      <h1 class="act-title">Governance and Value Challenge</h1>
+      <p class="act-lead">
+        Act as a member of a digital transformation steering committee. Review initiative progress,
+        link technology choices to business value, and make governance decisions to keep the
+        roadmap on track.
+      </p>
+    </div>
+
+    <!-- COMMITTEE BRIEF -->
+    <div class="brief-card">
+      <div class="brief-eyebrow">Committee Brief — Month 6 Review</div>
+      <p class="brief-text">
+        A retailer is six months into a 24-month digital supply chain roadmap covering data integration,
+        AI-driven demand forecasting, automated inventory optimization, a supply chain visibility platform,
+        procurement automation, and a supplier collaboration platform. The steering committee must
+        review progress, evaluate value, and make governance decisions to maintain alignment
+        with business objectives.
+      </p>
+    </div>
+
+
+    <!-- ============================================================
+         AGENDA ITEM 1 — GOVERNANCE ROLE MATCHING
+    ============================================================ -->
+    <div class="agenda-item">
+      <div class="ai-header">
+        <div class="ai-num" aria-hidden="true">1</div>
+        <div class="ai-meta">
+          <div class="ai-label">Agenda Item 1</div>
+          <div class="ai-title">Governance Role Matching</div>
+          <div class="ai-hint">For each governance role, select its primary responsibility</div>
+        </div>
+      </div>
+
+      <div class="role-match-grid" role="group" aria-label="Match governance roles to responsibilities">
+
+        <div class="role-row">
+          <div class="role-card">
+            <span class="role-icon" aria-hidden="true">&#127970;</span>
+            <div>
+              <div class="role-name">Executive Sponsors</div>
+              <div class="role-desc">Senior leaders backing the roadmap</div>
+            </div>
+          </div>
+          <div class="role-arrow" aria-hidden="true">&#8594;</div>
+          <div>
+            <select class="sel sel-full" id="sel-exec" aria-label="Select responsibility for Executive Sponsors">
+              <option value="">-- Select responsibility --</option>
+              <option value="exec">Provide strategic direction and approve major decisions</option>
+              <option value="steering">Make priority decisions and oversee the roadmap</option>
+              <option value="functional">Support business adoption and operational alignment</option>
+              <option value="project">Execute initiatives and report progress</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="role-row">
+          <div class="role-card">
+            <span class="role-icon" aria-hidden="true">&#128203;</span>
+            <div>
+              <div class="role-name">Steering Committee</div>
+              <div class="role-desc">Cross-functional governance group</div>
+            </div>
+          </div>
+          <div class="role-arrow" aria-hidden="true">&#8594;</div>
+          <div>
+            <select class="sel sel-full" id="sel-steering" aria-label="Select responsibility for Steering Committee">
+              <option value="">-- Select responsibility --</option>
+              <option value="exec">Provide strategic direction and approve major decisions</option>
+              <option value="steering">Make priority decisions and oversee the roadmap</option>
+              <option value="functional">Support business adoption and operational alignment</option>
+              <option value="project">Execute initiatives and report progress</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="role-row">
+          <div class="role-card">
+            <span class="role-icon" aria-hidden="true">&#128101;</span>
+            <div>
+              <div class="role-name">Functional Leaders</div>
+              <div class="role-desc">Department heads and team leads</div>
+            </div>
+          </div>
+          <div class="role-arrow" aria-hidden="true">&#8594;</div>
+          <div>
+            <select class="sel sel-full" id="sel-functional" aria-label="Select responsibility for Functional Leaders">
+              <option value="">-- Select responsibility --</option>
+              <option value="exec">Provide strategic direction and approve major decisions</option>
+              <option value="steering">Make priority decisions and oversee the roadmap</option>
+              <option value="functional">Support business adoption and operational alignment</option>
+              <option value="project">Execute initiatives and report progress</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="role-row">
+          <div class="role-card">
+            <span class="role-icon" aria-hidden="true">&#9881;</span>
+            <div>
+              <div class="role-name">Project Teams</div>
+              <div class="role-desc">Implementation and delivery staff</div>
+            </div>
+          </div>
+          <div class="role-arrow" aria-hidden="true">&#8594;</div>
+          <div>
+            <select class="sel sel-full" id="sel-project" aria-label="Select responsibility for Project Teams">
+              <option value="">-- Select responsibility --</option>
+              <option value="exec">Provide strategic direction and approve major decisions</option>
+              <option value="steering">Make priority decisions and oversee the roadmap</option>
+              <option value="functional">Support business adoption and operational alignment</option>
+              <option value="project">Execute initiatives and report progress</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         AGENDA ITEM 2 — INITIATIVE VALUE LINKS
+    ============================================================ -->
+    <div class="agenda-item">
+      <div class="ai-header">
+        <div class="ai-num" aria-hidden="true">2</div>
+        <div class="ai-meta">
+          <div class="ai-label">Agenda Item 2</div>
+          <div class="ai-title">Initiative Value Links</div>
+          <div class="ai-hint">Select the correct business value measure for each initiative</div>
+        </div>
+      </div>
+
+      <div class="initiative-grid" role="group" aria-label="Link initiatives to value measures">
+
+        <div class="init-card">
+          <div class="init-icon" aria-hidden="true">&#129302;</div>
+          <div class="init-title">AI-driven demand forecasting</div>
+          <div class="init-label">Expected value</div>
+          <select class="sel" id="sel-ai" aria-label="Value measure for AI-driven demand forecasting">
+            <option value="">-- Select value --</option>
+            <option value="forecast">Improved forecast accuracy</option>
+            <option value="inventory">Lower inventory costs</option>
+            <option value="decision">Faster decision-making</option>
+            <option value="effort">Reduced manual effort</option>
+            <option value="supplier">Improved supplier transparency</option>
+          </select>
+        </div>
+
+        <div class="init-card">
+          <div class="init-icon" aria-hidden="true">&#128230;</div>
+          <div class="init-title">Automated inventory optimization</div>
+          <div class="init-label">Expected value</div>
+          <select class="sel" id="sel-inv" aria-label="Value measure for Automated inventory optimization">
+            <option value="">-- Select value --</option>
+            <option value="forecast">Improved forecast accuracy</option>
+            <option value="inventory">Lower inventory costs</option>
+            <option value="decision">Faster decision-making</option>
+            <option value="effort">Reduced manual effort</option>
+            <option value="supplier">Improved supplier transparency</option>
+          </select>
+        </div>
+
+        <div class="init-card">
+          <div class="init-icon" aria-hidden="true">&#128202;</div>
+          <div class="init-title">Supply chain visibility platform</div>
+          <div class="init-label">Expected value</div>
+          <select class="sel" id="sel-vis" aria-label="Value measure for Supply chain visibility platform">
+            <option value="">-- Select value --</option>
+            <option value="forecast">Improved forecast accuracy</option>
+            <option value="inventory">Lower inventory costs</option>
+            <option value="decision">Faster decision-making</option>
+            <option value="effort">Reduced manual effort</option>
+            <option value="supplier">Improved supplier transparency</option>
+          </select>
+        </div>
+
+        <div class="init-card">
+          <div class="init-icon" aria-hidden="true">&#9881;</div>
+          <div class="init-title">Procurement automation</div>
+          <div class="init-label">Expected value</div>
+          <select class="sel" id="sel-proc" aria-label="Value measure for Procurement automation">
+            <option value="">-- Select value --</option>
+            <option value="forecast">Improved forecast accuracy</option>
+            <option value="inventory">Lower inventory costs</option>
+            <option value="decision">Faster decision-making</option>
+            <option value="effort">Reduced manual effort</option>
+            <option value="supplier">Improved supplier transparency</option>
+          </select>
+        </div>
+
+        <div class="init-card">
+          <div class="init-icon" aria-hidden="true">&#129309;</div>
+          <div class="init-title">Supplier collaboration platform</div>
+          <div class="init-label">Expected value</div>
+          <select class="sel" id="sel-sup" aria-label="Value measure for Supplier collaboration platform">
+            <option value="">-- Select value --</option>
+            <option value="forecast">Improved forecast accuracy</option>
+            <option value="inventory">Lower inventory costs</option>
+            <option value="decision">Faster decision-making</option>
+            <option value="effort">Reduced manual effort</option>
+            <option value="supplier">Improved supplier transparency</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         AGENDA ITEM 3 — STEERING COMMITTEE DECISIONS
+    ============================================================ -->
+    <div class="agenda-item">
+      <div class="ai-header">
+        <div class="ai-num" aria-hidden="true">3</div>
+        <div class="ai-meta">
+          <div class="ai-label">Agenda Item 3</div>
+          <div class="ai-title">Steering Committee Decisions</div>
+          <div class="ai-hint">Choose the best governance decision for each situation</div>
+        </div>
+      </div>
+
+      <div class="scenario-grid">
+
+        <!-- Scenario A -->
+        <div class="scenario-card">
+          <div class="sc-header">
+            <span class="sc-badge">Situation A</span>
+            <span class="sc-situation-label">Initiative Dependency Issue</span>
+          </div>
+          <div class="sc-body">
+            <p class="sc-text">
+              Data integration is behind schedule. AI-driven demand forecasting depends on
+              connected and reliable data to function effectively, and that data is not yet available.
+            </p>
+            <div class="sc-options" role="radiogroup" aria-label="Decision for Situation A">
+              <button class="sc-opt" data-scenario="a" data-val="continue" onclick="pickOpt('a','continue',this)">
+                <span class="sc-opt-dot"></span>
+                Continue AI-driven demand forecasting on its original timeline
+              </button>
+              <button class="sc-opt" data-scenario="a" data-val="delay" onclick="pickOpt('a','delay',this)">
+                <span class="sc-opt-dot"></span>
+                Delay AI-driven demand forecasting and add support to data integration
+              </button>
+              <button class="sc-opt" data-scenario="a" data-val="cancel" onclick="pickOpt('a','cancel',this)">
+                <span class="sc-opt-dot"></span>
+                Remove data integration from the roadmap and proceed without it
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario B -->
+        <div class="scenario-card">
+          <div class="sc-header">
+            <span class="sc-badge">Situation B</span>
+            <span class="sc-situation-label">Successful Initiative</span>
+          </div>
+          <div class="sc-body">
+            <p class="sc-text">
+              Procurement automation has reduced manual effort as expected and is being
+              adopted successfully by the operations team. Results are tracking positively.
+            </p>
+            <div class="sc-options" role="radiogroup" aria-label="Decision for Situation B">
+              <button class="sc-opt" data-scenario="b" data-val="pause" onclick="pickOpt('b','pause',this)">
+                <span class="sc-opt-dot"></span>
+                Pause the initiative to conduct a detailed review before continuing
+              </button>
+              <button class="sc-opt" data-scenario="b" data-val="track" onclick="pickOpt('b','track',this)">
+                <span class="sc-opt-dot"></span>
+                Continue the initiative and track value delivery
+              </button>
+              <button class="sc-opt" data-scenario="b" data-val="reassess" onclick="pickOpt('b','reassess',this)">
+                <span class="sc-opt-dot"></span>
+                Reassess the initiative scope before proceeding further
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario C -->
+        <div class="scenario-card">
+          <div class="sc-header">
+            <span class="sc-badge">Situation C</span>
+            <span class="sc-situation-label">Adoption Gap</span>
+          </div>
+          <div class="sc-body">
+            <p class="sc-text">
+              The supplier collaboration platform has been deployed, but functional teams
+              are not using it consistently. Adoption is fragmented across departments.
+            </p>
+            <div class="sc-options" role="radiogroup" aria-label="Decision for Situation C">
+              <button class="sc-opt" data-scenario="c" data-val="continue" onclick="pickOpt('c','continue',this)">
+                <span class="sc-opt-dot"></span>
+                Continue without changes and wait for adoption to improve naturally
+              </button>
+              <button class="sc-opt" data-scenario="c" data-val="resources" onclick="pickOpt('c','resources',this)">
+                <span class="sc-opt-dot"></span>
+                Provide additional technology resources to the platform
+              </button>
+              <button class="sc-opt" data-scenario="c" data-val="reassess" onclick="pickOpt('c','reassess',this)">
+                <span class="sc-opt-dot"></span>
+                Reassess adoption support and operational alignment across teams
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario D -->
+        <div class="scenario-card">
+          <div class="sc-header">
+            <span class="sc-badge">Situation D</span>
+            <span class="sc-situation-label">Resource Decision</span>
+          </div>
+          <div class="sc-body">
+            <p class="sc-text">
+              The supply chain visibility platform shows strong potential to improve
+              decision-making speed, but it requires additional resources to meet
+              its performance goals.
+            </p>
+            <div class="sc-options" role="radiogroup" aria-label="Decision for Situation D">
+              <button class="sc-opt" data-scenario="d" data-val="remove" onclick="pickOpt('d','remove',this)">
+                <span class="sc-opt-dot"></span>
+                Remove the platform from the roadmap due to cost concerns
+              </button>
+              <button class="sc-opt" data-scenario="d" data-val="nochange" onclick="pickOpt('d','nochange',this)">
+                <span class="sc-opt-dot"></span>
+                Continue without additional resources and accept lower performance
+              </button>
+              <button class="sc-opt" data-scenario="d" data-val="support" onclick="pickOpt('d','support',this)">
+                <span class="sc-opt-dot"></span>
+                Provide additional support if the expected business value justifies the investment
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- BUTTONS -->
+    <div class="button-row">
+      <button class="btn-check" onclick="checkAll()" aria-label="Check all my decisions">Check My Decisions</button>
+      <button class="btn-reset" onclick="resetAll()" aria-label="Reset the activity">&#8635; Reset Activity</button>
+    </div>
+
+
+    <!-- FEEDBACK -->
+    <div id="fb-wrap" style="display:none;" role="region" aria-label="Feedback" aria-live="polite">
+      <div class="feedback-wrap">
+        <div class="fb-top" id="fb-top"></div>
+        <div class="fb-items" id="fb-items"></div>
+      </div>
+    </div>
+
+    <!-- CLOSING NOTE -->
+    <p class="closing">
+      This activity helps you practice governing a digital transformation roadmap by connecting
+      progress, value, accountability, and decision-making.
+    </p>
+
+  </div>
+
+  <script>
+    /* ============================================================
+       GOVERNANCE AND VALUE CHALLENGE — SCM4200 Section 4
+       All logic below. Uses var, no arrow functions, no template
+       literals, no apostrophes in string literals.
+    ============================================================ */
+
+    /* ---- CORRECT ANSWERS ---- */
+    var CORRECT_ROLES = {
+      exec:      'exec',
+      steering:  'steering',
+      functional:'functional',
+      project:   'project'
+    };
+    var CORRECT_VALUES = {
+      ai:   'forecast',
+      inv:  'inventory',
+      vis:  'decision',
+      proc: 'effort',
+      sup:  'supplier'
+    };
+    var CORRECT_DECISIONS = {
+      a: 'delay',
+      b: 'track',
+      c: 'reassess',
+      d: 'support'
+    };
+
+    /* ---- STATE ---- */
+    var decisions = { a: null, b: null, c: null, d: null };
+
+    /* ---- SCENARIO OPTION SELECTION ---- */
+    function pickOpt(scenario, val, btn) {
+      var opts = document.querySelectorAll('.sc-opt[data-scenario="' + scenario + '"]');
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].classList.remove('opt-selected');
+      }
+      btn.classList.add('opt-selected');
+      decisions[scenario] = val;
+    }
+
+    /* ---- CHECK ALL ---- */
+    function checkAll() {
+      var score = 0;
+      var maxScore = 13;
+      var items = [];
+
+      /* Step 1: Role matching (4 pts) */
+      var roles = ['exec', 'steering', 'functional', 'project'];
+      var roleNames = {
+        exec:       'Executive Sponsors',
+        steering:   'Steering Committee',
+        functional: 'Functional Leaders',
+        project:    'Project Teams'
+      };
+      var respLabels = {
+        exec:       'Provide strategic direction and approve major decisions',
+        steering:   'Make priority decisions and oversee the roadmap',
+        functional: 'Support business adoption and operational alignment',
+        project:    'Execute initiatives and report progress'
+      };
+      var step1Errors = 0;
+      for (var r = 0; r < roles.length; r++) {
+        var rk = roles[r];
+        var sel = document.getElementById('sel-' + rk);
+        var val = sel ? sel.value : '';
+        if (val === CORRECT_ROLES[rk]) {
+          score++;
+        } else {
+          step1Errors++;
+          var correctLabel = respLabels[CORRECT_ROLES[rk]];
+          var msg = roleNames[rk] + ': The correct responsibility is to ' + correctLabel.toLowerCase() + '.';
+          if (!val) { msg = 'No responsibility selected for ' + roleNames[rk] + '. The correct responsibility is: ' + correctLabel + '.'; }
+          items.push({ ok: false, text: msg });
+        }
+      }
+      if (step1Errors === 0) {
+        items.push({ ok: true, text: 'Governance roles correctly matched. Each role carries a distinct accountability: sponsors provide direction, the steering committee governs priorities, functional leaders support adoption, and project teams execute and report.' });
+      }
+
+      /* Step 2: Initiative value links (5 pts) */
+      var inits = ['ai', 'inv', 'vis', 'proc', 'sup'];
+      var initNames = {
+        ai:   'AI-driven demand forecasting',
+        inv:  'Automated inventory optimization',
+        vis:  'Supply chain visibility platform',
+        proc: 'Procurement automation',
+        sup:  'Supplier collaboration platform'
+      };
+      var valueLabels = {
+        forecast: 'Improved forecast accuracy',
+        inventory:'Lower inventory costs',
+        decision: 'Faster decision-making',
+        effort:   'Reduced manual effort',
+        supplier: 'Improved supplier transparency'
+      };
+      var step2Errors = 0;
+      for (var v = 0; v < inits.length; v++) {
+        var ik = inits[v];
+        var isel = document.getElementById('sel-' + ik);
+        var ival = isel ? isel.value : '';
+        if (ival === CORRECT_VALUES[ik]) {
+          score++;
+        } else {
+          step2Errors++;
+          var correct = valueLabels[CORRECT_VALUES[ik]];
+          var imsg = initNames[ik] + ': The correct value measure is ' + correct + '.';
+          if (!ival) { imsg = 'No value selected for ' + initNames[ik] + '. The correct measure is: ' + correct + '.'; }
+          items.push({ ok: false, text: imsg });
+        }
+      }
+      if (step2Errors === 0) {
+        items.push({ ok: true, text: 'Initiative value links correctly identified. Each initiative should be measured by its specific business outcome, not by implementation completion alone.' });
+      }
+
+      /* Step 3: Governance decisions (4 pts) */
+      var scens = ['a', 'b', 'c', 'd'];
+      var scenNames = {
+        a: 'Situation A (dependency issue)',
+        b: 'Situation B (successful initiative)',
+        c: 'Situation C (adoption gap)',
+        d: 'Situation D (resource decision)'
+      };
+      var decisionFeedback = {
+        a: {
+          correct: 'Situation A: Correct. When a dependency is not ready, delaying the dependent initiative and adding support to the foundational work is the right governance decision.',
+          wrong:   'Situation A: The best decision is to delay AI-driven demand forecasting until data integration is ready. AI forecasting cannot generate reliable value without connected and accurate data.'
+        },
+        b: {
+          correct: 'Situation B: Correct. When an initiative is delivering expected value and being adopted successfully, continuing and tracking is the right governance response.',
+          wrong:   'Situation B: Procurement automation is achieving its expected outcomes. The governance decision should be to continue the initiative and track its value delivery, not to pause or reassess.'
+        },
+        c: {
+          correct: 'Situation C: Correct. When a platform is not being consistently used, the cause is typically operational misalignment, not the technology itself. Reassessing adoption support addresses the real issue.',
+          wrong:   'Situation C: When adoption is fragmented, the governance decision should be to reassess adoption support and operational alignment. Technology resources will not fix a people or process adoption gap.'
+        },
+        d: {
+          correct: 'Situation D: Correct. When a high-potential initiative needs additional resources, the governance decision should be conditional: invest if the expected business value justifies the additional cost.',
+          wrong:   'Situation D: The best decision is to provide additional support if the expected business value justifies it. Removing or underfunding a high-potential initiative based on cost alone can miss significant strategic value.'
+        }
+      };
+      var step3Errors = 0;
+      for (var s = 0; s < scens.length; s++) {
+        var sk = scens[s];
+        var dval = decisions[sk];
+        if (dval === CORRECT_DECISIONS[sk]) {
+          score++;
+          items.push({ ok: true, text: decisionFeedback[sk].correct });
+        } else {
+          step3Errors++;
+          var dmsg = decisionFeedback[sk].wrong;
+          if (!dval) { dmsg = scenNames[sk] + ': No decision selected. ' + decisionFeedback[sk].wrong; }
+          items.push({ ok: false, text: dmsg });
+        }
+      }
+
+      /* Overall message */
+      var pct = Math.round(score / maxScore * 100);
+      var overall, scoreClass;
+      if (score >= 10) {
+        overall = 'Strong governance decisions. You connected governance roles, initiative value, and roadmap decisions effectively. This reflects a solid understanding of how the governance cycle guides transformation outcomes.';
+        scoreClass = 'fb-score-ok';
+      } else if (score >= 6) {
+        overall = 'Partial performance. You understand some governance and value concepts. Review how performance evidence supports roadmap decisions and how each governance role carries a distinct accountability.';
+        scoreClass = 'fb-score-warn';
+      } else {
+        overall = 'Revisit the governance cycle concepts. Focus on how each role contributes differently, how technology initiatives are justified through business value, and how the governance cycle guides roadmap decisions.';
+        scoreClass = 'fb-score-err';
+      }
+
+      /* Render feedback */
+      document.getElementById('fb-top').innerHTML =
+        '<div class="fb-score-block">' +
+          '<div class="fb-score-num ' + scoreClass + '">' + score + '</div>' +
+          '<div class="fb-score-denom">out of 13</div>' +
+        '</div>' +
+        '<div class="fb-overall">' + overall + '</div>';
+
+      var itemsHtml = '';
+      for (var fi = 0; fi < items.length; fi++) {
+        itemsHtml +=
+          '<div class="fb-item">' +
+            '<span class="fb-icon">' + (items[fi].ok ? '&#9989;' : '&#10060;') + '</span>' +
+            '<span class="fb-text">' + items[fi].text + '</span>' +
+          '</div>';
+      }
+      document.getElementById('fb-items').innerHTML = itemsHtml;
+      document.getElementById('fb-wrap').style.display = 'block';
+
+      setTimeout(function() {
+        document.getElementById('fb-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
+    /* ---- RESET ---- */
+    function resetAll() {
+      /* Reset dropdowns */
+      var sels = document.querySelectorAll('.sel');
+      for (var i = 0; i < sels.length; i++) { sels[i].value = ''; }
+
+      /* Reset scenario selections */
+      decisions = { a: null, b: null, c: null, d: null };
+      var opts = document.querySelectorAll('.sc-opt');
+      for (var j = 0; j < opts.length; j++) { opts[j].classList.remove('opt-selected'); }
+
+      /* Hide feedback */
+      document.getElementById('fb-wrap').style.display = 'none';
+      document.getElementById('fb-top').innerHTML   = '';
+      document.getElementById('fb-items').innerHTML = '';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
